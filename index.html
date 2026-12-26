@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberHunter Web — Bug Bounty &amp; Security Recon Workbench</title>
+    <meta
+      name="description"
+      content="CyberHunter Web by Ishant — Browser-based DNS/DMARC recon, RDAP & Subdomain hunter, OSV CVE vulnerability lookup, JWT & Secret auditor, and HTTP Header grader."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f17'/%3E%3Cpath d='M32 10 L50 18 V32 C50 43 42 51 32 54 C22 51 14 43 14 32 V18 Z' fill='none' stroke='%2322d3ee' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f97316'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">ISHANT HUNTER</span>
+          <h1>CyberHunter Web</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="theme-btn" id="theme-toggle" title="Switch Light/Dark Theme">
+            <span id="theme-icon">☀️</span>
+            <span id="theme-label">White</span>
+          </button>
+          <a
+            href="https://github.com/parjapatuishant-lgtm/cyberhunter"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cli-link"
+          >
+            CLI Repo
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-wrap">
+      <p class="ethics-banner">
+        <strong>Authorized Use Only:</strong> Designed for defensive auditing, OSINT, and
+        in-scope bug bounty reconnaissance. All JWT &amp; secret checks run 100% locally in your browser.
+      </p>
+
+      <!-- Tool Tabs -->
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="dns" id="tab-dns" role="tab">DNS &amp; Email Recon</button>
+        <button class="tab-btn" data-tab="rdap" id="tab-rdap" role="tab">RDAP &amp; Subdomains</button>
+        <button class="tab-btn" data-tab="cve" id="tab-cve" role="tab">CVE Hunter (OSV)</button>
+        <button class="tab-btn" data-tab="jwt" id="tab-jwt" role="tab">JWT &amp; Secret Audit</button>
+        <button class="tab-btn" data-tab="headers" id="tab-headers" role="tab">Header Grader &amp; Dorks</button>
+      </div>
+
+      <!-- Panel 1: DNS & Email Recon -->
+      <section class="panel active" id="panel-dns">
+        <div class="panel-head">
+          <h2>Live DNS &amp; SPF/DMARC Recon</h2>
+          <p>Queries Cloudflare DNS-over-HTTPS for A, AAAA, MX, NS, TXT, CAA, and _dmarc records.</p>
+        </div>
+        <form class="input-row" id="dns-form">
+          <input type="text" id="dns-input" placeholder="Enter domain (e.g. github.com)" value="github.com" required />
+          <button type="submit" class="primary-btn" id="dns-run-btn">Run DNS Recon</button>
+        </form>
+        <div id="dns-results" class="results-area"></div>
+      </section>
+
+      <!-- Panel 2: RDAP & Subdomains -->
+      <section class="panel" id="panel-rdap">
+        <div class="panel-head">
+          <h2>WHOIS / RDAP &amp; Passive Subdomain Hunter</h2>
+          <p>Fetches domain registration details via RDAP.org and Certificate Transparency subdomains via crt.sh.</p>
+        </div>
+        <form class="input-row" id="rdap-form">
+          <input type="text" id="rdap-input" placeholder="Enter root domain (e.g. example.com)" value="example.com" required />
+          <button type="submit" class="primary-btn" id="rdap-run-btn">Hunt Domain Info</button>
+        </form>
+        <div id="rdap-results" class="results-area"></div>
+      </section>
+
+      <!-- Panel 3: CVE Hunter (OSV.dev) -->
+      <section class="panel" id="panel-cve">
+        <div class="panel-head">
+          <h2>Live CVE &amp; Package Vulnerability Hunter</h2>
+          <p>Queries the OSV.dev vulnerability database for known CVEs in npm, PyPI, Go, Maven, or crates.io packages.</p>
+        </div>
+        <form class="input-row cve-row" id="cve-form">
+          <select id="cve-eco" aria-label="Package Ecosystem">
+            <option value="npm">npm</option>
+            <option value="PyPI">PyPI</option>
+            <option value="Go">Go</option>
+            <option value="Maven">Maven</option>
+            <option value="crates.io">crates.io</option>
+          </select>
+          <input type="text" id="cve-pkg" placeholder="Package (e.g. lodash)" value="lodash" required />
+          <input type="text" id="cve-ver" placeholder="Version (optional, e.g. 4.17.20)" value="4.17.20" />
+          <button type="submit" class="primary-btn" id="cve-run-btn">Search CVEs</button>
+        </form>
+        <div id="cve-results" class="results-area"></div>
+      </section>
+
+      <!-- Panel 4: JWT & Secret Audit (Client-Side) -->
+      <section class="panel" id="panel-jwt">
+        <div class="split-grid">
+          <div class="sub-card">
+            <div class="panel-head">
+              <h3>JWT Security Auditor</h3>
+              <p>Decodes header &amp; payload locally and flags weak algorithms or expired tokens.</p>
+            </div>
+            <textarea id="jwt-input" rows="4" placeholder="Paste JWT token (eyJ...)"></textarea>
+            <div class="btn-row">
+              <button type="button" class="primary-btn" id="jwt-audit-btn">Audit JWT</button>
+              <button type="button" class="secondary-btn" id="jwt-sample-btn">Load Sample</button>
+            </div>
+            <div id="jwt-results" class="results-area"></div>
+          </div>
+
+          <div class="sub-card">
+            <div class="panel-head">
+              <h3>Secret, API Key &amp; Entropy Scanner</h3>
+              <p>Scans pasted code, .env, or logs for leaked AWS, GitHub, Stripe, or private keys.</p>
+            </div>
+            <textarea id="secret-input" rows="4" placeholder="Paste config, .env, or code snippet to scan..."></textarea>
+            <div class="btn-row">
+              <button type="button" class="primary-btn" id="secret-scan-btn">Scan Secrets</button>
+              <button type="button" class="secondary-btn" id="secret-sample-btn">Load Sample</button>
+            </div>
+            <div id="secret-results" class="results-area"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 5: Header Grader & Bug Bounty Dorks -->
+      <section class="panel" id="panel-headers">
+        <div class="split-grid">
+          <div class="sub-card">
+            <div class="panel-head">
+              <h3>HTTP Security Header Grader</h3>
+              <p>Paste raw HTTP response headers to compute an A+ to F grade and remediation tips.</p>
+            </div>
+            <textarea id="hdr-input" rows="5" placeholder="Paste response headers (e.g. Strict-Transport-Security: max-age=31536000)"></textarea>
+            <div class="btn-row">
+              <button type="button" class="primary-btn" id="hdr-grade-btn">Grade Headers</button>
+              <button type="button" class="secondary-btn" id="hdr-sample-btn">Load Sample</button>
+            </div>
+            <div id="hdr-results" class="results-area"></div>
+          </div>
+
+          <div class="sub-card">
+            <div class="panel-head">
+              <h3>Bug Bounty Dork &amp; CLI Generator</h3>
+              <p>Generate ready-to-use Google Dorks, GitHub Dorks, and CyberHunter CLI commands.</p>
+            </div>
+            <div class="input-row">
+              <input type="text" id="dork-domain" placeholder="Target domain (e.g. example.com)" value="example.com" />
+              <button type="button" class="primary-btn" id="dork-gen-btn">Generate</button>
+            </div>
+            <div id="dork-results" class="results-area"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>CyberHunter Web &bull; Built by <strong>Ishant</strong></span>
+        <div class="footer-links">
+          <a href="https://parjapatuishant-lgtm.github.io/ishant-portfolio/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+          <a href="https://github.com/parjapatuishant-lgtm/cyberhunter" target="_blank" rel="noopener noreferrer">CyberHunter CLI</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
